@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Veneza — Subida da água</title>
+
+  <script src="vendor/aframe.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    #menu {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
+      background: white;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Botões -->
+  <div id="menu">
+    <p><strong>Veneza — Subida da água</strong></p>
+    <p>Arrasta para olhar. Subida ilustrativa.</p>
+
+    <button onclick="controlarAgua('subir')">
+      Iniciar
+    </button>
+
+    <button onclick="controlarAgua('pausar')">
+      Pausar
+    </button>
+
+    <button onclick="controlarAgua('continuar')">
+      Continuar
+    </button>
+  </div>
+
+  <!-- Mundo 3D -->
+  <a-scene xr-mode-ui="enabled: false">
+
+    <!-- Céu -->
+    <a-sky color="#BCD3DC"></a-sky>
+
+    <!-- Luzes -->
+    <a-entity
+      light="type: ambient; intensity: 1.5">
+    </a-entity>
+
+    <a-entity
+      light="type: directional; intensity: 2"
+      position="-20 40 20">
+    </a-entity>
+
+    <!-- Modelo da praça -->
+    <a-entity
+      gltf-model="url(assets/models/praca.glb)">
+    </a-entity>
+
+    <!-- Água -->
+    <a-plane
+      id="agua"
+      position="0 -0.05 0"
+      rotation="-90 0 0"
+      width="160"
+      height="180"
+      material="shader: flat;
+                color: #287D96;
+                opacity: 0.85;
+                transparent: true;
+                side: double"
+      animation="property: position;
+                 from: 0 -0.05 0;
+                 to: 0 1.10 0;
+                 dur: 60000;
+                 easing: linear;
+                 startEvents: subir;
+                 pauseEvents: pausar;
+                 resumeEvents: continuar">
+    </a-plane>
+
+    <!-- Ponto de vista -->
+    <a-camera
+      position="0 1.65 15"
+      wasd-controls="enabled: false">
+    </a-camera>
+
+  </a-scene>
+
+  <!-- Envia o comando escolhido para a água -->
+  <script>
+    function controlarAgua(acao) {
+      document.querySelector('#agua').emit(acao);
+    }
+  </script>
+
+</body>
+</html>
