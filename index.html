@@ -55,6 +55,10 @@
       Continuar
     </button>
 
+    <button onclick="controlarAgua('recomecar')">
+  Recomeçar
+</button>
+
     <p>Subida da água: <span id="nivel-agua">0%</span></p>
 
   </div>
@@ -66,9 +70,7 @@
     <a-sky color="#BCD3DC"></a-sky>
 
     <!-- Luzes -->
-    <a-entity
-      light="type: ambient; intensity: 1.5">
-    </a-entity>
+    <a-entity light="type: ambient; intensity: 1.5"></a-entity>
 
     <a-entity
       light="type: directional; intensity: 2"
@@ -76,9 +78,7 @@
     </a-entity>
 
     <!-- Modelo da praça -->
-    <a-entity
-      gltf-model="url(assets/models/praca.glb)">
-    </a-entity>
+    <a-entity gltf-model="url(assets/models/praca.glb)"></a-entity>
 
     <!-- Água -->
     <a-plane
@@ -112,14 +112,34 @@
 
   <!-- Envia o comando escolhido para a água -->
   <script>
-    function controlarAgua(acao) {
-      document.querySelector('#agua').emit(acao);
-    }
-
+    const cena = document.querySelector('a-scene');
     const agua = document.querySelector('#agua');
-const indicador = document.querySelector('#nivel-agua');
-const alturaInicial = -0.05;
-const alturaFinal = 1.10;
+    const indicador = document.querySelector('#nivel-agua');
+    const alturaInicial = -0.05;
+    const alturaFinal = 1.10;
+
+    let simulacaoIniciada = false;
+
+    function controlarAgua(acao) {
+      if (!cena.hasLoaded) {
+        return;
+      }
+
+      if (acao === 'recomecar') {
+        agua.emit('pausar');
+        agua.setAttribute('position', { x: 0, y: alturaInicial, z: 0 });
+        simulacaoIniciada = false;
+        return;
+      }
+
+      if (acao === 'subir') {
+        simulacaoIniciada = true;
+      }
+
+      if (simulacaoIniciada) {
+        agua.emit(acao);
+      }
+    }
 
 function atualizarIndicador() {
   const alturaAtual = agua.object3D.position.y;
@@ -133,8 +153,6 @@ function atualizarIndicador() {
 
   requestAnimationFrame(atualizarIndicador);
 }
-
-const cena = document.querySelector('a-scene');
 
 if (cena.hasLoaded) {
   atualizarIndicador();
