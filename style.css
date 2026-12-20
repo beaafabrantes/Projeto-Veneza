@@ -1,0 +1,109 @@
+/* Garantir que o cenário fica atrás do menu */
+
+a-scene {
+    position: relative;
+    z-index: 0;
+}
+
+#menu {
+    position: fixed;
+    z-index: 9999;
+    top: 20px;
+    left: 20px;
+    pointer-events: auto;
+}
+
+
+/* Configurações gerais */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* Menu principal */
+
+#menu {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 10;
+
+    width: 280px;
+    padding: 20px;
+
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 12px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Título */
+
+#menu h1 {
+    font-size: 19px;
+    margin: 0 0 10px;
+    color: #234c60;
+}
+
+/* Texto */
+
+#menu p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #444;
+}
+
+/* Botões */
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+button {
+    flex: 1;
+    padding: 10px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #287d96;
+    color: white;
+
+    cursor: pointer;
+    font-size: 13px;
+
+    transition: background 0.3s;
+}
+
+button:hover {
+    background: #1d5e73;
+}
+
+/* Estado da animação */
+
+#estado {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #234c60;
+}
+
+/* Adaptação a ecrãs pequenos */
+
+@media (max-width: 480px) {
+
+    #menu {
+        top: 10px;
+        left: 10px;
+        width: calc(100% - 20px);
+        padding: 15px;
+    }
+
+}

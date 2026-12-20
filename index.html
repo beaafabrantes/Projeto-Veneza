@@ -30,6 +30,10 @@
       cursor: pointer;
     }
 
+    button:disabled {
+      cursor: default;
+    }
+
     p {
       margin: 0 0 10px;
     }
@@ -43,19 +47,19 @@
     <p><strong>Veneza — Subida da água</strong></p>
     <p>Arrasta para olhar. Subida ilustrativa.</p>
 
-    <button onclick="controlarAgua('subir')">
+    <button id="iniciar" onclick="controlarAgua('subir')">
       Iniciar
     </button>
 
-    <button onclick="controlarAgua('pausar')">
+    <button id="pausar" onclick="controlarAgua('pausar')" disabled>
       Pausar
     </button>
 
-    <button onclick="controlarAgua('continuar')">
+    <button id="continuar" onclick="controlarAgua('continuar')" disabled>
       Continuar
     </button>
 
-    <button onclick="controlarAgua('recomecar')">
+    <button id="recomecar" onclick="controlarAgua('recomecar')" disabled>
       Recomeçar
     </button>
 
@@ -112,16 +116,33 @@
 
   </a-scene>
 
-  <!-- Envia o comando escolhido para a água -->
   <script>
     const cena = document.querySelector('a-scene');
     const agua = document.querySelector('#agua');
     const indicador = document.querySelector('#nivel-agua');
     const estadoAgua = document.querySelector('#estado-agua');
+    const botaoIniciar = document.querySelector('#iniciar');
+    const botaoPausar = document.querySelector('#pausar');
+    const botaoContinuar = document.querySelector('#continuar');
+    const botaoRecomecar = document.querySelector('#recomecar');
     const alturaInicial = -0.05;
     const alturaFinal = 1.10;
 
-    let simulacaoIniciada = false;
+    const mensagens = {
+      pronta: 'Pronta para iniciar',
+      aSubir: 'A subir',
+      pausada: 'Em pausa',
+      concluida: 'Simulação concluída'
+    };
+
+    function atualizarEstado(estado) {
+      estadoAgua.textContent = mensagens[estado];
+
+      botaoIniciar.disabled = estado !== 'pronta';
+      botaoPausar.disabled = estado !== 'aSubir';
+      botaoContinuar.disabled = estado !== 'pausada';
+      botaoRecomecar.disabled = estado === 'pronta';
+    }
 
     function controlarAgua(acao) {
       if (!cena.hasLoaded) {
@@ -131,32 +152,21 @@
       if (acao === 'recomecar') {
         agua.emit('pausar');
         agua.setAttribute('position', { x: 0, y: alturaInicial, z: 0 });
-        simulacaoIniciada = false;
-        estadoAgua.textContent = 'Pronta para iniciar';
+        atualizarEstado('pronta');
         return;
       }
 
-      if (acao === 'subir') {
-        simulacaoIniciada = true;
-        estadoAgua.textContent = 'A subir';
-      }
+      agua.emit(acao);
 
-      if (simulacaoIniciada) {
-        agua.emit(acao);
-
-        if (acao === 'pausar') {
-          estadoAgua.textContent = 'Em pausa';
-        }
-
-        if (acao === 'continuar') {
-          estadoAgua.textContent = 'A subir';
-        }
+      if (acao === 'pausar') {
+        atualizarEstado('pausada');
+      } else {
+        atualizarEstado('aSubir');
       }
     }
 
     agua.addEventListener('animationcomplete', () => {
-      simulacaoIniciada = false;
-      estadoAgua.textContent = 'Simulação concluída';
+      atualizarEstado('concluida');
     });
 
     function atualizarIndicador() {
