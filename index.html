@@ -56,11 +56,11 @@
     </button>
 
     <button onclick="controlarAgua('recomecar')">
-  Recomeçar
-</button>
+      Recomeçar
+    </button>
 
     <p>Subida da água: <span id="nivel-agua">0%</span></p>
-
+    <p id="estado-agua" role="status">Pronta para iniciar</p>
   </div>
 
   <!-- Mundo 3D -->
@@ -70,7 +70,9 @@
     <a-sky color="#BCD3DC"></a-sky>
 
     <!-- Luzes -->
-    <a-entity light="type: ambient; intensity: 1.5"></a-entity>
+    <a-entity
+      light="type: ambient; intensity: 1.5">
+    </a-entity>
 
     <a-entity
       light="type: directional; intensity: 2"
@@ -115,6 +117,7 @@
     const cena = document.querySelector('a-scene');
     const agua = document.querySelector('#agua');
     const indicador = document.querySelector('#nivel-agua');
+    const estadoAgua = document.querySelector('#estado-agua');
     const alturaInicial = -0.05;
     const alturaFinal = 1.10;
 
@@ -129,37 +132,51 @@
         agua.emit('pausar');
         agua.setAttribute('position', { x: 0, y: alturaInicial, z: 0 });
         simulacaoIniciada = false;
+        estadoAgua.textContent = 'Pronta para iniciar';
         return;
       }
 
       if (acao === 'subir') {
         simulacaoIniciada = true;
+        estadoAgua.textContent = 'A subir';
       }
 
       if (simulacaoIniciada) {
         agua.emit(acao);
+
+        if (acao === 'pausar') {
+          estadoAgua.textContent = 'Em pausa';
+        }
+
+        if (acao === 'continuar') {
+          estadoAgua.textContent = 'A subir';
+        }
       }
     }
 
-function atualizarIndicador() {
-  const alturaAtual = agua.object3D.position.y;
-  const progresso = (alturaAtual - alturaInicial) / (alturaFinal - alturaInicial);
-  const percentagem = Math.round(Math.max(0, Math.min(1, progresso)) * 100);
-  const texto = `${percentagem}%`;
+    agua.addEventListener('animationcomplete', () => {
+      simulacaoIniciada = false;
+      estadoAgua.textContent = 'Simulação concluída';
+    });
 
-  if (indicador.textContent !== texto) {
-    indicador.textContent = texto;
-  }
+    function atualizarIndicador() {
+      const alturaAtual = agua.object3D.position.y;
+      const progresso = (alturaAtual - alturaInicial) / (alturaFinal - alturaInicial);
+      const percentagem = Math.round(Math.max(0, Math.min(1, progresso)) * 100);
+      const texto = `${percentagem}%`;
 
-  requestAnimationFrame(atualizarIndicador);
-}
+      if (indicador.textContent !== texto) {
+        indicador.textContent = texto;
+      }
 
-if (cena.hasLoaded) {
-  atualizarIndicador();
-} else {
-  cena.addEventListener('loaded', atualizarIndicador, { once: true });
-}
+      requestAnimationFrame(atualizarIndicador);
+    }
 
+    if (cena.hasLoaded) {
+      atualizarIndicador();
+    } else {
+      cena.addEventListener('loaded', atualizarIndicador, { once: true });
+    }
   </script>
 
 </body>
