@@ -7,7 +7,7 @@
 
   <title>Veneza — Subida da água</title>
 
-  <script src="vendor/aframe.min.js"></script>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 
   <style>
     body {
@@ -54,6 +54,9 @@
     <button onclick="controlarAgua('continuar')">
       Continuar
     </button>
+
+    <p>Subida da água: <span id="nivel-agua">0%</span></p>
+
   </div>
 
   <!-- Mundo 3D -->
@@ -112,6 +115,33 @@
     function controlarAgua(acao) {
       document.querySelector('#agua').emit(acao);
     }
+
+    const agua = document.querySelector('#agua');
+const indicador = document.querySelector('#nivel-agua');
+const alturaInicial = -0.05;
+const alturaFinal = 1.10;
+
+function atualizarIndicador() {
+  const alturaAtual = agua.object3D.position.y;
+  const progresso = (alturaAtual - alturaInicial) / (alturaFinal - alturaInicial);
+  const percentagem = Math.round(Math.max(0, Math.min(1, progresso)) * 100);
+  const texto = `${percentagem}%`;
+
+  if (indicador.textContent !== texto) {
+    indicador.textContent = texto;
+  }
+
+  requestAnimationFrame(atualizarIndicador);
+}
+
+const cena = document.querySelector('a-scene');
+
+if (cena.hasLoaded) {
+  atualizarIndicador();
+} else {
+  cena.addEventListener('loaded', atualizarIndicador, { once: true });
+}
+
   </script>
 
 </body>
