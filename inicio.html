@@ -4,47 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Veneza — À flor da água</title>
-
-  <style>
-  body {
-    min-height: 100vh;
-    margin: 0;
-    display: grid;
-    place-items: center;
-    background: #294354;
-    color: #fff3e0;
-    font-family: Arial, sans-serif;
-  }
-
-  main {
-    padding: 2rem;
-    text-align: center;
-  }
-
-  h1 {
-    margin: 0;
-    font-family: Georgia, serif;
-    font-size: clamp(2rem, 6vw, 4rem);
-  }
-
-  .botao-principal {
-    display: inline-block;
-    margin-top: 1rem;
-    padding: 0.85rem 1.5rem;
-    border-radius: 0.75rem;
-    background: #f3dfc5;
-    color: #20394a;
-    font-weight: bold;
-    text-decoration: none;
-  }
-</style>
+  <link rel="stylesheet" href="./inicio.css">
 </head>
-<body>
-  <main>
-    <h1>Veneza — À flor da água</h1>
-    <p>Explora a Praça de São Marcos em 360°.</p>
 
+<body>
+  <main class="menu-entrada">
+  <header>
+    <h1>Veneza <em>À flor da água</em></h1>
+    <p>Explora a Praça de São Marcos em 360°.</p>
+  </header>
+
+  <nav class="menu-botoes" aria-label="Menu principal">
     <a class="botao-principal" href="./index.html">Iniciar experiência</a>
-  </main>
+    <button type="button" disabled>Como jogar</button>
+    <button type="button" disabled>Sobre o projeto</button>
+    <button type="button" disabled>Créditos</button>
+  </nav>
+</main>
 </body>
+
 </html>

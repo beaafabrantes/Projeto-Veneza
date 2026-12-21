@@ -1,0 +1,76 @@
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #294354;
+    color: #fff3e0;
+    font-family: Arial, sans-serif;
+  }
+
+  main {
+    padding: 2rem;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+  }
+
+  .botao-principal {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 0.75rem;
+    background: #f3dfc5;
+    color: #20394a;
+    font-weight: bold;
+    text-decoration: none;
+  }
+
+  .menu-entrada {
+  box-sizing: border-box;
+  width: min(100%, 70rem);
+  display: grid;
+  align-items: center;
+  gap: 1.5rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  text-align: left;
+}
+
+.menu-entrada h1 em {
+  display: block;
+  font-size: 0.65em;
+}
+
+.menu-botoes {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.menu-botoes .botao-principal {
+  margin-top: 0;
+  text-align: center;
+}
+
+.menu-botoes button {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid #fff3e0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #fff3e0;
+  font: inherit;
+}
+
+.menu-botoes button:disabled {
+  opacity: 0.65;
+}
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .menu-entrada {
+    grid-template-columns: 3fr 2fr;
+  }
+}
