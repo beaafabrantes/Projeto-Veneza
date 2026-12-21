@@ -17,8 +17,8 @@
   <nav class="menu-botoes" aria-label="Menu principal">
     <a class="botao-principal" href="./index.html">Iniciar experiência</a>
     <button type="button" id="abrir-instrucoes">Como jogar</button>
-    <button type="button" disabled>Sobre o projeto</button>
-    <button type="button" disabled>Créditos</button>
+    <button type="button" id="abrir-sobre">Sobre o projeto</button>
+<button type="button" id="abrir-creditos">Créditos</button>
   </nav>
 </main>
 
@@ -36,6 +36,41 @@
   </form>
 </dialog>
 
+<dialog id="sobre" aria-labelledby="titulo-sobre">
+  <h2 id="titulo-sobre">Sobre o projeto</h2>
+
+  <p>Veneza — À flor da água é uma experiência interativa sobre como
+    a subida do nível do mar pode afetar os percursos na Praça de São Marcos.</p>
+
+  <p>O projeto de Realidade Estendida II liga-se ao trabalho de
+    Modelação e Animação 3D através da praça e da animação do glaciar.</p>
+
+  <form method="dialog">
+    <button type="submit">Voltar</button>
+  </form>
+</dialog>
+
+<dialog id="creditos" aria-labelledby="titulo-creditos">
+  <h2 id="titulo-creditos">Créditos</h2>
+
+  <p><strong>Realizado por</strong><br>
+    Beatriz Abrantes (a64820)<br>
+    Catarina Goncharova (a65002)</p>
+
+    <p><strong>Com a supervisão de</strong><br>
+    Prof. Arlindo Santos<br>
+    Prof. Roberto Ivo Fernandes Vaz</p>
+
+  <p>Licenciatura em Multimédia · EsACT · Instituto Politécnico de Bragança</p>
+
+  <p>Realidade Estendida II<br>
+  Ano letivo 2026/2027</p>
+
+  <form method="dialog">
+    <button type="submit">Voltar</button>
+  </form>
+</dialog>
+
 <script>
   const botaoInstrucoes = document.querySelector('#abrir-instrucoes');
   const painelInstrucoes = document.querySelector('#instrucoes');
@@ -43,6 +78,20 @@
   botaoInstrucoes.addEventListener('click', () => {
     painelInstrucoes.showModal();
   });
+
+  const botaoSobre = document.querySelector('#abrir-sobre');
+const painelSobre = document.querySelector('#sobre');
+
+botaoSobre.addEventListener('click', () => {
+  painelSobre.showModal();
+});
+
+const botaoCreditos = document.querySelector('#abrir-creditos');
+const painelCreditos = document.querySelector('#creditos');
+
+botaoCreditos.addEventListener('click', () => {
+  painelCreditos.showModal();
+});
 </script>
 
 </body>
