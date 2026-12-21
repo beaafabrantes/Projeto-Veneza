@@ -16,11 +16,35 @@
 
   <nav class="menu-botoes" aria-label="Menu principal">
     <a class="botao-principal" href="./index.html">Iniciar experiência</a>
-    <button type="button" disabled>Como jogar</button>
+    <button type="button" id="abrir-instrucoes">Como jogar</button>
     <button type="button" disabled>Sobre o projeto</button>
     <button type="button" disabled>Créditos</button>
   </nav>
 </main>
+
+<dialog id="instrucoes" aria-labelledby="titulo-instrucoes">
+  <h2 id="titulo-instrucoes">Como jogar</h2>
+
+  <p>No protótipo atual, arrasta para olhar à volta e usa
+    os botões da simulação para controlar a água.</p>
+
+  <p>Na versão final, roda o telemóvel para olhar à volta.
+    Mantém a mira sobre um ponto durante 1,5 segundos para o selecionar.</p>
+
+  <form method="dialog">
+    <button type="submit">Voltar</button>
+  </form>
+</dialog>
+
+<script>
+  const botaoInstrucoes = document.querySelector('#abrir-instrucoes');
+  const painelInstrucoes = document.querySelector('#instrucoes');
+
+  botaoInstrucoes.addEventListener('click', () => {
+    painelInstrucoes.showModal();
+  });
+</script>
+
 </body>
 
 </html>
