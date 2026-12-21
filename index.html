@@ -37,15 +37,33 @@
     p {
       margin: 0 0 10px;
     }
+
+    #mira {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px;
+      height: 16px;
+      border: 2px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #20394a;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    a-scene canvas {
+      touch-action: none;
+    }
   </style>
 </head>
 
 <body>
+  <div id="mira" aria-hidden="true"></div>
 
-  <!-- Botões -->
   <div id="menu">
     <p><strong>Veneza — Subida da água</strong></p>
-    <p>Arrasta para olhar. Subida ilustrativa.</p>
+    <p>Arrasta a cena para olhar à volta. Subida ilustrativa.</p>
 
     <button id="iniciar" onclick="controlarAgua('subir')">
       Iniciar
@@ -67,26 +85,18 @@
     <p id="estado-agua" role="status">Pronta para iniciar</p>
   </div>
 
-  <!-- Mundo 3D -->
   <a-scene xr-mode-ui="enabled: false">
+    <a-sky src="https://cdn.aframe.io/360-image-gallery-boilerplate/img/sechelt.jpg"></a-sky>
 
-    <!-- Céu -->
-    <a-sky color="#BCD3DC"></a-sky>
-
-    <!-- Luzes -->
-    <a-entity
-      light="type: ambient; intensity: 1.5">
-    </a-entity>
+    <a-entity light="type: ambient; intensity: 1.5"></a-entity>
 
     <a-entity
       light="type: directional; intensity: 2"
       position="-20 40 20">
     </a-entity>
 
-    <!-- Modelo da praça -->
     <a-entity gltf-model="url(assets/models/praca.glb)"></a-entity>
 
-    <!-- Água -->
     <a-plane
       id="agua"
       position="0 -0.05 0"
@@ -108,12 +118,28 @@
                  resumeEvents: continuar">
     </a-plane>
 
-    <!-- Ponto de vista -->
+    <!-- O cursor segue a direção da câmara. A mira visível é desenhada em CSS. -->
     <a-camera
       position="0 1.65 15"
-      wasd-controls="enabled: false">
+      wasd-controls="enabled: false"
+      look-controls="enabled: true;
+                     mouseEnabled: true;
+                     touchEnabled: true;
+                     magicWindowTrackingEnabled: true">
+      <a-entity
+        cursor="rayOrigin: entity; fuse: true; fuseTimeout: 1500"
+        raycaster="objects: .interativo">
+      </a-entity>
     </a-camera>
 
+    <!-- Alvo provisório para testar a seleção por permanência. -->
+    <a-sphere
+      id="ponto-teste"
+      class="interativo"
+      position="0.65 1.65 11"
+      radius="0.35"
+      material="shader: flat; color: #f3dfc5">
+    </a-sphere>
   </a-scene>
 
   <script>
@@ -125,6 +151,7 @@
     const botaoPausar = document.querySelector('#pausar');
     const botaoContinuar = document.querySelector('#continuar');
     const botaoRecomecar = document.querySelector('#recomecar');
+    const pontoTeste = document.querySelector('#ponto-teste');
     const alturaInicial = -0.05;
     const alturaFinal = 1.10;
 
@@ -169,6 +196,10 @@
       atualizarEstado('concluida');
     });
 
+    pontoTeste.addEventListener('click', () => {
+      pontoTeste.setAttribute('material', 'color', '#49d9a0');
+    });
+
     function atualizarIndicador() {
       const alturaAtual = agua.object3D.position.y;
       const progresso = (alturaAtual - alturaInicial) / (alturaFinal - alturaInicial);
@@ -188,6 +219,6 @@
       cena.addEventListener('loaded', atualizarIndicador, { once: true });
     }
   </script>
-
 </body>
+
 </html>
