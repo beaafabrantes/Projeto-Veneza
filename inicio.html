@@ -15,7 +15,9 @@
   </header>
 
   <nav class="menu-botoes" aria-label="Menu principal">
-    <a class="botao-principal" href="./index.html">Iniciar experiência</a>
+    <a id="iniciar-experiencia" class="botao-principal" href="./index.html">
+        Iniciar experiência
+    </a>
     <button type="button" id="abrir-instrucoes">Como jogar</button>
     <button type="button" id="abrir-sobre">Sobre o projeto</button>
 <button type="button" id="abrir-creditos">Créditos</button>
@@ -71,6 +73,17 @@
   </form>
 </dialog>
 
+<dialog id="painel-orientacao" aria-labelledby="titulo-orientacao">
+  <h2 id="titulo-orientacao">Roda o telemóvel</h2>
+  <p>A experiência foi pensada para o ecrã na horizontal.</p>
+
+  <a class="botao-principal" href="./index.html">Entrar na praça</a>
+
+  <form method="dialog">
+    <button type="submit">Voltar</button>
+  </form>
+</dialog>
+
 <script>
   const botaoInstrucoes = document.querySelector('#abrir-instrucoes');
   const painelInstrucoes = document.querySelector('#instrucoes');
@@ -92,6 +105,21 @@ const painelCreditos = document.querySelector('#creditos');
 botaoCreditos.addEventListener('click', () => {
   painelCreditos.showModal();
 });
+
+const linkIniciar = document.querySelector('#iniciar-experiencia');
+const painelOrientacao = document.querySelector('#painel-orientacao');
+
+linkIniciar.addEventListener('click', (evento) => {
+  const ecraVerticalComToque = window.matchMedia(
+    '(pointer: coarse) and (orientation: portrait)'
+  ).matches;
+
+  if (ecraVerticalComToque) {
+    evento.preventDefault();
+    painelOrientacao.showModal();
+  }
+});
+
 </script>
 
 </body>
