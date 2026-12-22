@@ -7,82 +7,45 @@
 
   <title>Veneza — Subida da água</title>
 
+  <link rel="stylesheet" href="./style.css">
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
-
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-    }
-
-    #menu {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      z-index: 10;
-      background: white;
-      padding: 12px;
-      border-radius: 8px;
-    }
-
-    button {
-      padding: 12px;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      cursor: default;
-    }
-
-    p {
-      margin: 0 0 10px;
-    }
-
-    #mira {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 16px;
-      height: 16px;
-      border: 2px solid white;
-      border-radius: 50%;
-      box-shadow: 0 0 0 1px #20394a;
-      pointer-events: none;
-      z-index: 20;
-    }
-
-    a-scene canvas {
-      touch-action: none;
-    }
-  </style>
 </head>
 
 <body>
   <div id="mira" aria-hidden="true"></div>
 
-  <div id="menu">
-    <p><strong>Veneza — Subida da água</strong></p>
-    <p>Arrasta a cena para olhar à volta. Subida ilustrativa.</p>
+  <section id="medidor-agua" aria-labelledby="titulo-medidor">
+    <div class="medidor-cabecalho">
+      <span id="titulo-medidor">Subida da água</span>
+      <span id="nivel-agua" aria-hidden="true">0%</span>
+    </div>
 
-    <button id="iniciar" onclick="controlarAgua('subir')">
+    <progress
+      id="barra-agua"
+      aria-labelledby="titulo-medidor"
+      value="0"
+      max="100">
+    </progress>
+
+    <p id="estado-agua" role="status">Pronta para iniciar</p>
+  </section>
+
+  <div class="controlos-agua" role="group" aria-label="Controlos da água">
+    <button id="iniciar" type="button" onclick="controlarAgua('subir')">
       Iniciar
     </button>
 
-    <button id="pausar" onclick="controlarAgua('pausar')" disabled>
+    <button id="pausar" type="button" onclick="controlarAgua('pausar')" disabled>
       Pausar
     </button>
 
-    <button id="continuar" onclick="controlarAgua('continuar')" disabled>
+    <button id="continuar" type="button" onclick="controlarAgua('continuar')" disabled>
       Continuar
     </button>
 
-    <button id="recomecar" onclick="controlarAgua('recomecar')" disabled>
+    <button id="recomecar" type="button" onclick="controlarAgua('recomecar')" disabled>
       Recomeçar
     </button>
-
-    <p>Subida da água: <span id="nivel-agua">0%</span></p>
-    <p id="estado-agua" role="status">Pronta para iniciar</p>
   </div>
 
   <a-scene xr-mode-ui="enabled: false">
@@ -111,14 +74,14 @@
       animation="property: position;
                  from: 0 -0.05 0;
                  to: 0 1.10 0;
-                 dur: 60000;
+                 dur: 40000;
                  easing: linear;
                  startEvents: subir;
                  pauseEvents: pausar;
                  resumeEvents: continuar">
     </a-plane>
 
-    <!-- O cursor segue a direção da câmara. A mira visível é desenhada em CSS. -->
+    <!-- O cursor do A-Frame segue a direção da câmara. -->
     <a-camera
       position="0 1.65 15"
       wasd-controls="enabled: false"
@@ -132,7 +95,7 @@
       </a-entity>
     </a-camera>
 
-    <!-- Alvo provisório para testar a seleção por permanência. -->
+    <!-- Alvo provisório para iniciar a subida com a mira. -->
     <a-sphere
       id="ponto-teste"
       class="interativo"
@@ -140,18 +103,74 @@
       radius="0.35"
       material="shader: flat; color: #f3dfc5">
     </a-sphere>
+
+    <a-circle
+  id="ponto-degelo"
+  position="-0.85 1.65 11"
+  radius="0.28"
+  visible="false"
+  material="shader: flat; color: #20394a">
+
+  <a-text
+    value="i"
+    align="center"
+    width="2.5"
+    color="#fff3e0"
+    position="0 0 0.01">
+  </a-text>
+</a-circle>
+
+<a-circle
+  id="ponto-chuva"
+  position="1.5 2.65 11"
+  radius="0.35"
+  visible="false"
+  material="shader: flat; color: #20394a">
+  <a-text
+    value="Chuva"
+    align="center"
+    width="2.5"
+    color="#fff3e0"
+    position="0 0 0.01">
+  </a-text>
+</a-circle>
   </a-scene>
+
+  <div id="efeito-chuva" hidden aria-hidden="true"></div>
+  
+  <p id="aviso-chuva" role="status" hidden>A chuva intensa pode acumular água na praça e agravar uma inundação local.</p>
+
+  <dialog id="painel-degelo" aria-labelledby="titulo-degelo">
+    <video id="video-degelo" controls playsinline preload="none"
+    aria-label="Excerto da animação do glaciar a derreter">
+    <source src="./assets/videos/degelo.mp4" type="video/mp4">
+  </video>
+
+  <h2 id="titulo-degelo">Como é que o degelo faz subir o nível do mar?</h2>
+
+  <p>Quando um glaciar em terra derrete, parte da água acaba por chegar
+    ao oceano. Esse volume adicional de água contribui para a subida
+    do nível do mar.</p>
+
+  <form method="dialog">
+    <button type="submit">Continuar</button>
+  </form>
+</dialog>
 
   <script>
     const cena = document.querySelector('a-scene');
     const agua = document.querySelector('#agua');
     const indicador = document.querySelector('#nivel-agua');
+    const barraAgua = document.querySelector('#barra-agua');
     const estadoAgua = document.querySelector('#estado-agua');
     const botaoIniciar = document.querySelector('#iniciar');
     const botaoPausar = document.querySelector('#pausar');
     const botaoContinuar = document.querySelector('#continuar');
     const botaoRecomecar = document.querySelector('#recomecar');
     const pontoTeste = document.querySelector('#ponto-teste');
+    const pontoDegelo = document.querySelector('#ponto-degelo');
+    const painelDegelo = document.querySelector('#painel-degelo');
+    let pontoDegeloVisto = false;
     const alturaInicial = -0.05;
     const alturaFinal = 1.10;
 
@@ -162,13 +181,28 @@
       concluida: 'Simulação concluída'
     };
 
-    function atualizarEstado(estado) {
+        function atualizarEstado(estado) {
       estadoAgua.textContent = mensagens[estado];
 
       botaoIniciar.disabled = estado !== 'pronta';
       botaoPausar.disabled = estado !== 'aSubir';
       botaoContinuar.disabled = estado !== 'pausada';
       botaoRecomecar.disabled = estado === 'pronta';
+
+      if (estado === 'pronta') {
+        pontoDegeloVisto = false;
+        reporChuva();
+      }
+
+      const corEsfera = estado === 'pronta' ? '#f3dfc5' : '#49d9a0';
+      pontoTeste.setAttribute('material', 'color', corEsfera);
+
+      const mostrarDegelo = estado === 'aSubir' && !pontoDegeloVisto;
+      pontoDegelo.setAttribute('visible', mostrarDegelo);
+      pontoDegelo.classList.toggle('interativo', mostrarDegelo);
+
+      const cursorMira = cena.querySelector('[raycaster]');
+      cursorMira?.components?.raycaster?.refreshObjects();
     }
 
     function controlarAgua(acao) {
@@ -197,18 +231,85 @@
     });
 
     pontoTeste.addEventListener('click', () => {
-      pontoTeste.setAttribute('material', 'color', '#49d9a0');
+      if (botaoIniciar.disabled) {
+        return;
+      }
+
+      controlarAgua('subir');
     });
+
+    pontoDegelo.addEventListener('click', () => {
+      if (botaoPausar.disabled || pontoDegeloVisto) {
+        return;
+      }
+      
+      pontoDegeloVisto = true;
+      controlarAgua('pausar');
+      painelDegelo.showModal();
+    });
+    
+    const videoDegelo = document.querySelector('#video-degelo');
+    
+    painelDegelo.addEventListener('close', () => {
+      videoDegelo.pause();
+      videoDegelo.currentTime = 0;
+      
+      if (!botaoContinuar.disabled) {
+        controlarAgua('continuar');
+      }
+    });
+
+    const pontoChuva = document.querySelector('#ponto-chuva');
+    const efeitoChuva = document.querySelector('#efeito-chuva');
+    const avisoChuva = document.querySelector('#aviso-chuva');
+    let chuvaAtivada = false;
+    let pontoChuvaVisivel = false;
+    
+    function atualizarPontoChuva(percentagem) {
+      const deveAparecer =
+      percentagem >= 30 && !botaoPausar.disabled && !chuvaAtivada;
+      
+      if (deveAparecer === pontoChuvaVisivel) {
+        return;
+      }
+
+  pontoChuvaVisivel = deveAparecer;
+  pontoChuva.setAttribute('visible', deveAparecer);
+  pontoChuva.classList.toggle('interativo', deveAparecer);
+
+  const cursorMira = cena.querySelector('[raycaster]');
+  cursorMira?.components?.raycaster?.refreshObjects();
+}
+
+pontoChuva.addEventListener('click', () => {
+  if (!pontoChuvaVisivel || botaoPausar.disabled) {
+    return;
+  }
+
+  chuvaAtivada = true;
+  efeitoChuva.hidden = false;
+  avisoChuva.hidden = false;
+  atualizarPontoChuva(barraAgua.value);
+});
+
+function reporChuva() {
+  chuvaAtivada = false;
+  efeitoChuva.hidden = true;
+  avisoChuva.hidden = true;
+  atualizarPontoChuva(0);
+}
 
     function atualizarIndicador() {
       const alturaAtual = agua.object3D.position.y;
       const progresso = (alturaAtual - alturaInicial) / (alturaFinal - alturaInicial);
       const percentagem = Math.round(Math.max(0, Math.min(1, progresso)) * 100);
-      const texto = `${percentagem}%`;
 
-      if (indicador.textContent !== texto) {
-        indicador.textContent = texto;
+      if (barraAgua.value !== percentagem) {
+        barraAgua.value = percentagem;
+        indicador.textContent = `${percentagem}%`;
       }
+
+      atualizarPontoChuva(percentagem);
 
       requestAnimationFrame(atualizarIndicador);
     }

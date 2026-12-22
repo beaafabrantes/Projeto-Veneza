@@ -1,109 +1,230 @@
-/* Garantir que o cenário fica atrás do menu */
-
-a-scene {
-    position: relative;
-    z-index: 0;
+:root {
+  --azul-escuro: #102b3b;
+  --creme: #f3dfc5;
+  --agua: #6edce4;
 }
-
-#menu {
-    position: fixed;
-    z-index: 9999;
-    top: 20px;
-    left: 20px;
-    pointer-events: auto;
-}
-
-
-/* Configurações gerais */
 
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    overflow: hidden;
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
 }
 
-/* Menu principal */
-
-#menu {
-    position: fixed;
-    top: 20px;
-    left: 20px;
-    z-index: 10;
-
-    width: 280px;
-    padding: 20px;
-
-    background: rgba(255, 255, 255, 0.94);
-    border-radius: 12px;
-
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+a-scene canvas {
+  touch-action: none;
 }
 
-/* Título */
+/* Medidor da subida da água */
 
-#menu h1 {
-    font-size: 19px;
-    margin: 0 0 10px;
-    color: #234c60;
+#medidor-agua {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 10;
+  width: min(17rem, 55vw);
+  padding: clamp(0.65rem, 2vw, 1rem);
+  border-radius: 0.9rem;
+  background: rgba(8, 24, 36, 0.88);
+  color: var(--creme);
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  pointer-events: none;
 }
 
-/* Texto */
-
-#menu p {
-    font-size: 13px;
-    line-height: 1.5;
-    color: #444;
+.medidor-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-weight: 700;
 }
 
-/* Botões */
-
-.controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+#nivel-agua {
+  font-variant-numeric: tabular-nums;
 }
 
-button {
-    flex: 1;
-    padding: 10px;
-
-    border: none;
-    border-radius: 6px;
-
-    background: #287d96;
-    color: white;
-
-    cursor: pointer;
-    font-size: 13px;
-
-    transition: background 0.3s;
+#barra-agua {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin: 0.6rem 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #294354;
 }
 
-button:hover {
-    background: #1d5e73;
+#barra-agua::-webkit-progress-bar {
+  border-radius: 999px;
+  background: #294354;
 }
 
-/* Estado da animação */
-
-#estado {
-    margin-top: 12px;
-    font-size: 12px;
-    color: #234c60;
+#barra-agua::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--agua);
 }
 
-/* Adaptação a ecrãs pequenos */
+#barra-agua::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--agua);
+}
 
-@media (max-width: 480px) {
+#estado-agua {
+  margin: 0;
+}
 
-    #menu {
-        top: 10px;
-        left: 10px;
-        width: calc(100% - 20px);
-        padding: 15px;
-    }
+/* Controlos da simulação */
 
+.controlos-agua {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.controlos-agua button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--creme);
+  border-radius: 0.65rem;
+  background: var(--azul-escuro);
+  color: var(--creme);
+  font: inherit;
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.controlos-agua button:hover {
+  background: #30556a;
+}
+
+.controlos-agua button:focus-visible {
+  outline: 2px solid var(--agua);
+  outline-offset: 3px;
+}
+
+.controlos-agua button:disabled {
+  display: none;
+}
+
+/* Mira fixa no centro */
+
+#mira {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 20;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--azul-escuro);
+  pointer-events: none;
+}
+
+#painel-degelo {
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--creme);
+  border-radius: 0.9rem;
+  background: var(--azul-escuro);
+  color: var(--creme);
+}
+
+#painel-degelo::backdrop {
+  background: rgba(8, 24, 36, 0.7);
+}
+
+#painel-degelo h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.15rem, 4vw, 1.5rem);
+}
+
+#painel-degelo p {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+#painel-degelo button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: var(--creme);
+  color: var(--azul-escuro);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#painel-degelo button:focus-visible {
+  outline: 2px solid var(--agua);
+  outline-offset: 3px;
+}
+
+#video-degelo {
+  display: block;
+  width: 100%;
+  max-height: 40vh;
+  margin-bottom: 0.75rem;
+  border-radius: 0.5rem;
+  background: #000;
+}
+
+#efeito-chuva {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    repeating-linear-gradient(
+      105deg,
+      transparent 0 26px,
+      rgba(210, 235, 250, 0.65) 26px 28px,
+      transparent 28px 42px
+    );
+  mask-image: repeating-linear-gradient(
+    transparent 0 30px,
+    #000 30px 47px,
+    transparent 47px 64px
+  );
+  animation: cair-chuva 0.45s linear infinite;
+}
+
+@keyframes cair-chuva {
+  to {
+    mask-position: 0 64px;
+  }
+}
+
+#aviso-chuva {
+  position: fixed;
+  right: 12px;
+  bottom: 4.5rem;
+  z-index: 10;
+  width: min(22rem, calc(100% - 24px));
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--azul-escuro);
+  color: var(--creme);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  pointer-events: none;
 }
