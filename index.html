@@ -15,6 +15,8 @@
   <div id="mira" aria-hidden="true"></div>
 
   <section id="medidor-agua" aria-labelledby="titulo-medidor">
+    <p id="ano-simulacao">1993 · Referência</p>
+
     <div class="medidor-cabecalho">
       <span id="titulo-medidor">Subida da água</span>
       <span id="nivel-agua" aria-hidden="true">0%</span>
@@ -105,57 +107,62 @@
     </a-sphere>
 
     <a-circle
-  id="ponto-degelo"
-  position="-0.85 1.65 11"
-  radius="0.28"
-  visible="false"
-  material="shader: flat; color: #20394a">
+      id="ponto-degelo"
+      position="-0.85 1.65 11"
+      radius="0.28"
+      visible="false"
+      material="shader: flat; color: #20394a">
+      <a-text
+        value="i"
+        align="center"
+        width="2.5"
+        color="#fff3e0"
+        position="0 0 0.01">
+      </a-text>
+    </a-circle>
 
-  <a-text
-    value="i"
-    align="center"
-    width="2.5"
-    color="#fff3e0"
-    position="0 0 0.01">
-  </a-text>
-</a-circle>
-
-<a-circle
-  id="ponto-chuva"
-  position="1.5 2.65 11"
-  radius="0.35"
-  visible="false"
-  material="shader: flat; color: #20394a">
-  <a-text
-    value="Chuva"
-    align="center"
-    width="2.5"
-    color="#fff3e0"
-    position="0 0 0.01">
-  </a-text>
-</a-circle>
+    <a-circle
+      id="ponto-chuva"
+      position="1.5 2.65 11"
+      radius="0.35"
+      visible="false"
+      material="shader: flat; color: #20394a">
+      <a-text
+        value="Chuva"
+        align="center"
+        width="2.5"
+        color="#fff3e0"
+        position="0 0 0.01">
+      </a-text>
+    </a-circle>
   </a-scene>
 
   <div id="efeito-chuva" hidden aria-hidden="true"></div>
-  
-  <p id="aviso-chuva" role="status" hidden>A chuva intensa pode acumular água na praça e agravar uma inundação local.</p>
+
+  <p id="aviso-chuva" role="status" hidden>
+    A chuva intensa pode acumular água na praça e agravar uma inundação local.
+  </p>
 
   <dialog id="painel-degelo" aria-labelledby="titulo-degelo">
-    <video id="video-degelo" controls playsinline preload="none"
-    aria-label="Excerto da animação do glaciar a derreter">
-    <source src="./assets/videos/degelo.mp4" type="video/mp4">
-  </video>
+    <video
+      id="video-degelo"
+      controls
+      playsinline
+      preload="none"
+      aria-label="Excerto da animação do glaciar a derreter">
+      <source src="./assets/videos/degelo.mp4" type="video/mp4">
+    </video>
 
-  <h2 id="titulo-degelo">Como é que o degelo faz subir o nível do mar?</h2>
+    <h2 id="titulo-degelo">Como é que o degelo faz subir o nível do mar?</h2>
 
-  <p>Quando um glaciar em terra derrete, parte da água acaba por chegar
-    ao oceano. Esse volume adicional de água contribui para a subida
-    do nível do mar.</p>
+    <p>Quando um glaciar em terra derrete, parte da água acaba por chegar
+      ao oceano. Esse volume adicional de água contribui para a subida
+      do nível do mar.</p>
 
-  <form method="dialog">
-    <button type="submit">Continuar</button>
-  </form>
-</dialog>
+    <form method="dialog">
+      <button type="submit">Continuar</button>
+    </form>
+  </dialog>
 
   <script>
     const cena = document.querySelector('a-scene');
@@ -163,6 +170,7 @@
     const indicador = document.querySelector('#nivel-agua');
     const barraAgua = document.querySelector('#barra-agua');
     const estadoAgua = document.querySelector('#estado-agua');
+    const anoSimulacao = document.querySelector('#ano-simulacao');
     const botaoIniciar = document.querySelector('#iniciar');
     const botaoPausar = document.querySelector('#pausar');
     const botaoContinuar = document.querySelector('#continuar');
@@ -170,9 +178,17 @@
     const pontoTeste = document.querySelector('#ponto-teste');
     const pontoDegelo = document.querySelector('#ponto-degelo');
     const painelDegelo = document.querySelector('#painel-degelo');
-    let pontoDegeloVisto = false;
+    const videoDegelo = document.querySelector('#video-degelo');
+    const pontoChuva = document.querySelector('#ponto-chuva');
+    const efeitoChuva = document.querySelector('#efeito-chuva');
+    const avisoChuva = document.querySelector('#aviso-chuva');
+
     const alturaInicial = -0.05;
     const alturaFinal = 1.10;
+
+    let pontoDegeloVisto = false;
+    let chuvaAtivada = false;
+    let pontoChuvaVisivel = false;
 
     const mensagens = {
       pronta: 'Pronta para iniciar',
@@ -181,8 +197,14 @@
       concluida: 'Simulação concluída'
     };
 
-        function atualizarEstado(estado) {
+    function atualizarEstado(estado) {
       estadoAgua.textContent = mensagens[estado];
+
+      if (estado === 'pronta') {
+        anoSimulacao.textContent = '1993 · Referência';
+      } else if (estado === 'concluida') {
+        anoSimulacao.textContent = '2020 · Nível ilustrativo';
+      }
 
       botaoIniciar.disabled = estado !== 'pronta';
       botaoPausar.disabled = estado !== 'aSubir';
@@ -242,62 +264,54 @@
       if (botaoPausar.disabled || pontoDegeloVisto) {
         return;
       }
-      
+
       pontoDegeloVisto = true;
       controlarAgua('pausar');
       painelDegelo.showModal();
     });
-    
-    const videoDegelo = document.querySelector('#video-degelo');
-    
+
     painelDegelo.addEventListener('close', () => {
       videoDegelo.pause();
       videoDegelo.currentTime = 0;
-      
+
       if (!botaoContinuar.disabled) {
         controlarAgua('continuar');
       }
     });
 
-    const pontoChuva = document.querySelector('#ponto-chuva');
-    const efeitoChuva = document.querySelector('#efeito-chuva');
-    const avisoChuva = document.querySelector('#aviso-chuva');
-    let chuvaAtivada = false;
-    let pontoChuvaVisivel = false;
-    
     function atualizarPontoChuva(percentagem) {
       const deveAparecer =
-      percentagem >= 30 && !botaoPausar.disabled && !chuvaAtivada;
-      
+        percentagem >= 30 && !botaoPausar.disabled && !chuvaAtivada;
+
       if (deveAparecer === pontoChuvaVisivel) {
         return;
       }
 
-  pontoChuvaVisivel = deveAparecer;
-  pontoChuva.setAttribute('visible', deveAparecer);
-  pontoChuva.classList.toggle('interativo', deveAparecer);
+      pontoChuvaVisivel = deveAparecer;
+      pontoChuva.setAttribute('visible', deveAparecer);
+      pontoChuva.classList.toggle('interativo', deveAparecer);
 
-  const cursorMira = cena.querySelector('[raycaster]');
-  cursorMira?.components?.raycaster?.refreshObjects();
-}
+      const cursorMira = cena.querySelector('[raycaster]');
+      cursorMira?.components?.raycaster?.refreshObjects();
+    }
 
-pontoChuva.addEventListener('click', () => {
-  if (!pontoChuvaVisivel || botaoPausar.disabled) {
-    return;
-  }
+    pontoChuva.addEventListener('click', () => {
+      if (!pontoChuvaVisivel || botaoPausar.disabled) {
+        return;
+      }
 
-  chuvaAtivada = true;
-  efeitoChuva.hidden = false;
-  avisoChuva.hidden = false;
-  atualizarPontoChuva(barraAgua.value);
-});
+      chuvaAtivada = true;
+      efeitoChuva.hidden = false;
+      avisoChuva.hidden = false;
+      atualizarPontoChuva(barraAgua.value);
+    });
 
-function reporChuva() {
-  chuvaAtivada = false;
-  efeitoChuva.hidden = true;
-  avisoChuva.hidden = true;
-  atualizarPontoChuva(0);
-}
+    function reporChuva() {
+      chuvaAtivada = false;
+      efeitoChuva.hidden = true;
+      avisoChuva.hidden = true;
+      atualizarPontoChuva(0);
+    }
 
     function atualizarIndicador() {
       const alturaAtual = agua.object3D.position.y;
@@ -310,7 +324,6 @@ function reporChuva() {
       }
 
       atualizarPontoChuva(percentagem);
-
       requestAnimationFrame(atualizarIndicador);
     }
 
