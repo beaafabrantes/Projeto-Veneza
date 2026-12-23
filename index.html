@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-PT">
 
@@ -18,13 +19,13 @@
     <p id="ano-simulacao">1993 · Referência</p>
 
     <div class="medidor-cabecalho">
-      <span id="titulo-medidor">Subida da água</span>
-      <span id="nivel-agua" aria-hidden="true">0%</span>
+      <span id="titulo-medidor">Nível do mar face a 1993</span>
+      <span id="nivel-agua">0 cm</span>
     </div>
 
     <progress
       id="barra-agua"
-      aria-labelledby="titulo-medidor"
+      aria-label="Progresso da transição"
       value="0"
       max="100">
     </progress>
@@ -33,21 +34,10 @@
   </section>
 
   <div class="controlos-agua" role="group" aria-label="Controlos da água">
-    <button id="iniciar" type="button" onclick="controlarAgua('subir')">
-      Iniciar
-    </button>
-
-    <button id="pausar" type="button" onclick="controlarAgua('pausar')" disabled>
-      Pausar
-    </button>
-
-    <button id="continuar" type="button" onclick="controlarAgua('continuar')" disabled>
-      Continuar
-    </button>
-
-    <button id="recomecar" type="button" onclick="controlarAgua('recomecar')" disabled>
-      Recomeçar
-    </button>
+    <button id="iniciar" type="button" disabled>Iniciar</button>
+    <button id="pausar" type="button" disabled>Pausar</button>
+    <button id="continuar" type="button" disabled>Continuar</button>
+    <button id="recomecar" type="button" disabled>Recomeçar</button>
   </div>
 
   <a-scene xr-mode-ui="enabled: false">
@@ -72,18 +62,9 @@
                 color: #287D96;
                 opacity: 0.85;
                 transparent: true;
-                side: double"
-      animation="property: position;
-                 from: 0 -0.05 0;
-                 to: 0 1.10 0;
-                 dur: 40000;
-                 easing: linear;
-                 startEvents: subir;
-                 pauseEvents: pausar;
-                 resumeEvents: continuar">
+                side: double">
     </a-plane>
 
-    <!-- O cursor do A-Frame segue a direção da câmara. -->
     <a-camera
       position="0 1.65 15"
       wasd-controls="enabled: false"
@@ -92,17 +73,17 @@
                      touchEnabled: true;
                      magicWindowTrackingEnabled: true">
       <a-entity
+        id="cursor-mira"
         cursor="rayOrigin: entity; fuse: true; fuseTimeout: 1500"
         raycaster="objects: .interativo">
       </a-entity>
     </a-camera>
 
-    <!-- Alvo provisório para iniciar a subida com a mira. -->
     <a-sphere
       id="ponto-teste"
-      class="interativo"
       position="0.65 1.65 11"
       radius="0.35"
+      visible="false"
       material="shader: flat; color: #f3dfc5">
     </a-sphere>
 
@@ -144,6 +125,8 @@
   </p>
 
   <dialog id="painel-degelo" aria-labelledby="titulo-degelo">
+    <h2 id="titulo-degelo">Como é que o degelo faz subir o nível do mar?</h2>
+
     <video
       id="video-degelo"
       controls
@@ -153,29 +136,33 @@
       <source src="./assets/videos/degelo.mp4" type="video/mp4">
     </video>
 
-    <h2 id="titulo-degelo">Como é que o degelo faz subir o nível do mar?</h2>
-
-    <p>Quando um glaciar em terra derrete, parte da água acaba por chegar
+    <p>
+      Quando um glaciar em terra derrete, parte da água acaba por chegar
       ao oceano. Esse volume adicional de água contribui para a subida
-      do nível do mar.</p>
+      do nível do mar.
+    </p>
 
     <form method="dialog">
-      <button type="submit">Continuar</button>
+      <button type="submit">Voltar à praça</button>
     </form>
   </dialog>
 
   <script>
     const cena = document.querySelector('a-scene');
     const agua = document.querySelector('#agua');
+    const cursorMira = document.querySelector('#cursor-mira');
+    const anoSimulacao = document.querySelector('#ano-simulacao');
+    const tituloMedidor = document.querySelector('#titulo-medidor');
     const indicador = document.querySelector('#nivel-agua');
     const barraAgua = document.querySelector('#barra-agua');
     const estadoAgua = document.querySelector('#estado-agua');
-    const anoSimulacao = document.querySelector('#ano-simulacao');
+
     const botaoIniciar = document.querySelector('#iniciar');
     const botaoPausar = document.querySelector('#pausar');
     const botaoContinuar = document.querySelector('#continuar');
     const botaoRecomecar = document.querySelector('#recomecar');
-    const pontoTeste = document.querySelector('#ponto-teste');
+
+    const pontoAvancar = document.querySelector('#ponto-teste');
     const pontoDegelo = document.querySelector('#ponto-degelo');
     const painelDegelo = document.querySelector('#painel-degelo');
     const videoDegelo = document.querySelector('#video-degelo');
@@ -183,154 +170,251 @@
     const efeitoChuva = document.querySelector('#efeito-chuva');
     const avisoChuva = document.querySelector('#aviso-chuva');
 
-    const alturaInicial = -0.05;
-    const alturaFinal = 1.10;
+    // Valores do contador. O valor de 2020 é provisório.
+    const centimetros2020 = 8;
+    const subidaProjetadaAte2050 = 16;
 
-    let pontoDegeloVisto = false;
-    let chuvaAtivada = false;
-    let pontoChuvaVisivel = false;
-
-    const mensagens = {
-      pronta: 'Pronta para iniciar',
-      aSubir: 'A subir',
-      pausada: 'Em pausa',
-      concluida: 'Simulação concluída'
-    };
-
-    function atualizarEstado(estado) {
-      estadoAgua.textContent = mensagens[estado];
-
-      if (estado === 'pronta') {
-        anoSimulacao.textContent = '1993 · Referência';
-      } else if (estado === 'concluida') {
-        anoSimulacao.textContent = '2020 · Nível ilustrativo';
+    // As alturas visuais são provisórias e usam unidades da cena A-Frame.
+    const etapas = [
+      {
+        titulo: '1993 · Referência',
+        altura: -0.05,
+        centimetros: 0
+      },
+      {
+        titulo: '2020 · Nível ilustrativo',
+        altura: 0.35,
+        centimetros: centimetros2020,
+        duracao: 40000
+      },
+      {
+        titulo: '2050 · Projeção face a 2020',
+        altura: 1.10,
+        centimetros: centimetros2020 + subidaProjetadaAte2050,
+        duracao: 30000
+      },
+      {
+        titulo: 'Futuro hipotético',
+        altura: 1.60,
+        centimetros: null,
+        duracao: 20000
       }
+    ];
 
-      botaoIniciar.disabled = estado !== 'pronta';
+    let etapaAtual = 0;
+    let estado = 'pronta';
+    let tempoDecorrido = 0;
+    let inicioDoTrecho = null;
+    let pedidoDeQuadro = null;
+    let degeloVisto = false;
+    let chuvaAtivada = false;
+
+    function definirAlvo(alvo, disponivel) {
+      alvo.setAttribute('visible', disponivel);
+      alvo.classList.toggle('interativo', disponivel);
+    }
+
+    function atualizarControlos() {
+      const podeAvancar =
+        estado === 'pronta' && etapaAtual < etapas.length - 1;
+
+      botaoIniciar.disabled = !podeAvancar;
       botaoPausar.disabled = estado !== 'aSubir';
       botaoContinuar.disabled = estado !== 'pausada';
-      botaoRecomecar.disabled = estado === 'pronta';
+      botaoRecomecar.disabled = etapaAtual === 0 && estado === 'pronta';
 
-      if (estado === 'pronta') {
-        pontoDegeloVisto = false;
-        reporChuva();
-      }
-
-      const corEsfera = estado === 'pronta' ? '#f3dfc5' : '#49d9a0';
-      pontoTeste.setAttribute('material', 'color', corEsfera);
-
-      const mostrarDegelo = estado === 'aSubir' && !pontoDegeloVisto;
-      pontoDegelo.setAttribute('visible', mostrarDegelo);
-      pontoDegelo.classList.toggle('interativo', mostrarDegelo);
-
-      const cursorMira = cena.querySelector('[raycaster]');
-      cursorMira?.components?.raycaster?.refreshObjects();
-    }
-
-    function controlarAgua(acao) {
-      if (!cena.hasLoaded) {
-        return;
-      }
-
-      if (acao === 'recomecar') {
-        agua.emit('pausar');
-        agua.setAttribute('position', { x: 0, y: alturaInicial, z: 0 });
-        atualizarEstado('pronta');
-        return;
-      }
-
-      agua.emit(acao);
-
-      if (acao === 'pausar') {
-        atualizarEstado('pausada');
+      if (etapaAtual === 0) {
+        botaoIniciar.textContent = 'Iniciar';
+      } else if (etapaAtual === 1) {
+        botaoIniciar.textContent = 'Avançar para 2050';
       } else {
-        atualizarEstado('aSubir');
+        botaoIniciar.textContent = 'Explorar futuro hipotético';
       }
+
+      definirAlvo(pontoAvancar, podeAvancar);
+      definirAlvo(pontoDegelo, estado === 'pronta' && etapaAtual === 1 && !degeloVisto);
+      definirAlvo(pontoChuva, estado === 'pronta' && etapaAtual === 2 && !chuvaAtivada);
+
+      cursorMira.components.raycaster?.refreshObjects();
     }
 
-    agua.addEventListener('animationcomplete', () => {
-      atualizarEstado('concluida');
-    });
-
-    pontoTeste.addEventListener('click', () => {
-      if (botaoIniciar.disabled) {
+    function mostrarNivel(centimetros) {
+      if (centimetros === null) {
+        tituloMedidor.textContent = 'Inundação extrema';
+        indicador.textContent = 'Altura ilustrativa';
         return;
       }
 
-      controlarAgua('subir');
-    });
+      tituloMedidor.textContent = 'Nível do mar face a 1993';
+      indicador.textContent = centimetros === 0 ? '0 cm' : `${centimetros} cm`;
+    }
+
+    function mostrarEtapaAtual() {
+      anoSimulacao.textContent = etapas[etapaAtual].titulo;
+
+      const mensagens = [
+        'Pronta para iniciar',
+        'Explora o ponto Degelo ou avança para 2050.',
+        'Ativa a chuva ou explora o futuro hipotético.',
+        'Cenário ilustrativo de inundação extrema.'
+      ];
+
+      estadoAgua.textContent = mensagens[etapaAtual];
+      mostrarNivel(etapas[etapaAtual].centimetros);
+      atualizarControlos();
+    }
+
+    function desenharTransicao(progresso) {
+      const origem = etapas[etapaAtual];
+      const destino = etapas[etapaAtual + 1];
+
+      agua.object3D.position.y =
+        origem.altura + (destino.altura - origem.altura) * progresso;
+
+      barraAgua.value = Math.round(progresso * 100);
+
+      const centimetros = destino.centimetros === null
+        ? null
+        : Math.round(
+          origem.centimetros + (destino.centimetros - origem.centimetros) * progresso
+        );
+
+      mostrarNivel(centimetros);
+    }
+
+    function animar(instante) {
+      if (inicioDoTrecho === null) {
+        inicioDoTrecho = instante;
+      }
+
+      const destino = etapas[etapaAtual + 1];
+      const tempoTotal = tempoDecorrido + instante - inicioDoTrecho;
+      const progresso = Math.min(1, tempoTotal / destino.duracao);
+
+      desenharTransicao(progresso);
+
+      if (progresso === 1) {
+        pedidoDeQuadro = null;
+        etapaAtual += 1;
+        estado = 'pronta';
+        mostrarEtapaAtual();
+        return;
+      }
+
+      pedidoDeQuadro = requestAnimationFrame(animar);
+    }
+
+    function desligarChuva() {
+      efeitoChuva.hidden = true;
+      avisoChuva.hidden = true;
+    }
+
+    function avancarEtapa() {
+      if (botaoIniciar.disabled || painelDegelo.open) {
+        return;
+      }
+
+      desligarChuva();
+      estado = 'aSubir';
+      tempoDecorrido = 0;
+      inicioDoTrecho = null;
+
+      anoSimulacao.textContent = etapaAtual === 2
+        ? 'Futuro hipotético'
+        : ['1993 → 2020 · Ilustrativo', '2020 → 2050 · Projeção'][etapaAtual];
+
+      estadoAgua.textContent = 'A subir';
+      desenharTransicao(0);
+      atualizarControlos();
+
+      pedidoDeQuadro = requestAnimationFrame(animar);
+    }
+
+    function pausarSubida() {
+      if (estado !== 'aSubir') {
+        return;
+      }
+
+      cancelAnimationFrame(pedidoDeQuadro);
+      pedidoDeQuadro = null;
+
+      if (inicioDoTrecho !== null) {
+        tempoDecorrido += performance.now() - inicioDoTrecho;
+      }
+
+      inicioDoTrecho = null;
+      estado = 'pausada';
+      estadoAgua.textContent = 'Em pausa';
+      atualizarControlos();
+    }
+
+    function continuarSubida() {
+      if (estado !== 'pausada') {
+        return;
+      }
+
+      estado = 'aSubir';
+      estadoAgua.textContent = 'A subir';
+      atualizarControlos();
+
+      pedidoDeQuadro = requestAnimationFrame(animar);
+    }
+
+    function recomecar() {
+      if (pedidoDeQuadro !== null) {
+        cancelAnimationFrame(pedidoDeQuadro);
+      }
+
+      pedidoDeQuadro = null;
+      inicioDoTrecho = null;
+      tempoDecorrido = 0;
+      etapaAtual = 0;
+      estado = 'pronta';
+      degeloVisto = false;
+      chuvaAtivada = false;
+
+      desligarChuva();
+      agua.object3D.position.y = etapas[0].altura;
+      barraAgua.value = 0;
+      mostrarEtapaAtual();
+    }
+
+    botaoIniciar.addEventListener('click', avancarEtapa);
+    botaoPausar.addEventListener('click', pausarSubida);
+    botaoContinuar.addEventListener('click', continuarSubida);
+    botaoRecomecar.addEventListener('click', recomecar);
+    pontoAvancar.addEventListener('click', avancarEtapa);
 
     pontoDegelo.addEventListener('click', () => {
-      if (botaoPausar.disabled || pontoDegeloVisto) {
+      if (estado !== 'pronta' || etapaAtual !== 1 || degeloVisto) {
         return;
       }
 
-      pontoDegeloVisto = true;
-      controlarAgua('pausar');
+      degeloVisto = true;
+      atualizarControlos();
       painelDegelo.showModal();
     });
 
     painelDegelo.addEventListener('close', () => {
       videoDegelo.pause();
       videoDegelo.currentTime = 0;
-
-      if (!botaoContinuar.disabled) {
-        controlarAgua('continuar');
-      }
     });
 
-    function atualizarPontoChuva(percentagem) {
-      const deveAparecer =
-        percentagem >= 30 && !botaoPausar.disabled && !chuvaAtivada;
-
-      if (deveAparecer === pontoChuvaVisivel) {
-        return;
-      }
-
-      pontoChuvaVisivel = deveAparecer;
-      pontoChuva.setAttribute('visible', deveAparecer);
-      pontoChuva.classList.toggle('interativo', deveAparecer);
-
-      const cursorMira = cena.querySelector('[raycaster]');
-      cursorMira?.components?.raycaster?.refreshObjects();
-    }
-
     pontoChuva.addEventListener('click', () => {
-      if (!pontoChuvaVisivel || botaoPausar.disabled) {
+      if (estado !== 'pronta' || etapaAtual !== 2 || chuvaAtivada) {
         return;
       }
 
       chuvaAtivada = true;
       efeitoChuva.hidden = false;
       avisoChuva.hidden = false;
-      atualizarPontoChuva(barraAgua.value);
+      atualizarControlos();
     });
 
-    function reporChuva() {
-      chuvaAtivada = false;
-      efeitoChuva.hidden = true;
-      avisoChuva.hidden = true;
-      atualizarPontoChuva(0);
-    }
-
-    function atualizarIndicador() {
-      const alturaAtual = agua.object3D.position.y;
-      const progresso = (alturaAtual - alturaInicial) / (alturaFinal - alturaInicial);
-      const percentagem = Math.round(Math.max(0, Math.min(1, progresso)) * 100);
-
-      if (barraAgua.value !== percentagem) {
-        barraAgua.value = percentagem;
-        indicador.textContent = `${percentagem}%`;
-      }
-
-      atualizarPontoChuva(percentagem);
-      requestAnimationFrame(atualizarIndicador);
-    }
-
     if (cena.hasLoaded) {
-      atualizarIndicador();
+      mostrarEtapaAtual();
     } else {
-      cena.addEventListener('loaded', atualizarIndicador, { once: true });
+      cena.addEventListener('loaded', mostrarEtapaAtual, { once: true });
     }
   </script>
 </body>
