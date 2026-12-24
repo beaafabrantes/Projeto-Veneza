@@ -8,7 +8,7 @@
 
   <title>Veneza — Subida da água</title>
 
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./css/simulacao.css">
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 </head>
 
@@ -88,19 +88,27 @@
     </a-sphere>
 
     <a-circle
-      id="ponto-degelo"
-      position="-0.85 1.65 11"
-      radius="0.28"
-      visible="false"
-      material="shader: flat; color: #20394a">
-      <a-text
-        value="i"
-        align="center"
-        width="2.5"
-        color="#fff3e0"
-        position="0 0 0.01">
-      </a-text>
-    </a-circle>
+    id="ponto-degelo"
+    position="-0.85 1.65 11"
+    radius="0.28"
+    visible="false"
+    material="shader: flat; color: #20394a">
+    
+    <a-ring
+    radius-inner="0.242"
+    radius-outer="0.26"
+    position="0 0 0.005"
+    material="shader: flat; color: #f3dfc5">
+  </a-ring>
+
+  <a-text
+    value="i"
+    align="center"
+    width="8"
+    color="#fff3e0"
+    position="0 0 0.01">
+  </a-text>
+</a-circle>
 
     <a-circle
       id="ponto-chuva"
@@ -125,7 +133,7 @@
   </p>
 
   <dialog id="painel-degelo" aria-labelledby="titulo-degelo">
-    <h2 id="titulo-degelo">Como é que o degelo faz subir o nível do mar?</h2>
+    <h2 id="titulo-degelo">Porque está a subir o nível do mar?</h2>
 
     <video
       id="video-degelo"
@@ -136,287 +144,17 @@
       <source src="./assets/videos/degelo.mp4" type="video/mp4">
     </video>
 
-    <p>
-      Quando um glaciar em terra derrete, parte da água acaba por chegar
-      ao oceano. Esse volume adicional de água contribui para a subida
-      do nível do mar.
-    </p>
+    <p>O aquecimento global faz subir o nível do mar de duas formas principais.
+      Quando a água do oceano aquece, expande-se e ocupa mais espaço.
+      Quando os glaciares e as grandes massas de gelo em terra derretem, 
+      parte dessa água chega ao oceano e aumenta o seu volume.</p>
 
     <form method="dialog">
       <button type="submit">Voltar à praça</button>
     </form>
   </dialog>
 
-  <script>
-    const cena = document.querySelector('a-scene');
-    const agua = document.querySelector('#agua');
-    const cursorMira = document.querySelector('#cursor-mira');
-    const anoSimulacao = document.querySelector('#ano-simulacao');
-    const tituloMedidor = document.querySelector('#titulo-medidor');
-    const indicador = document.querySelector('#nivel-agua');
-    const barraAgua = document.querySelector('#barra-agua');
-    const estadoAgua = document.querySelector('#estado-agua');
-
-    const botaoIniciar = document.querySelector('#iniciar');
-    const botaoPausar = document.querySelector('#pausar');
-    const botaoContinuar = document.querySelector('#continuar');
-    const botaoRecomecar = document.querySelector('#recomecar');
-
-    const pontoAvancar = document.querySelector('#ponto-teste');
-    const pontoDegelo = document.querySelector('#ponto-degelo');
-    const painelDegelo = document.querySelector('#painel-degelo');
-    const videoDegelo = document.querySelector('#video-degelo');
-    const pontoChuva = document.querySelector('#ponto-chuva');
-    const efeitoChuva = document.querySelector('#efeito-chuva');
-    const avisoChuva = document.querySelector('#aviso-chuva');
-
-    // Valores do contador. O valor de 2020 é provisório.
-    const centimetros2020 = 8;
-    const subidaProjetadaAte2050 = 16;
-
-    // As alturas visuais são provisórias e usam unidades da cena A-Frame.
-    const etapas = [
-      {
-        titulo: '1993 · Referência',
-        altura: -0.05,
-        centimetros: 0
-      },
-      {
-        titulo: '2020 · Nível ilustrativo',
-        altura: 0.35,
-        centimetros: centimetros2020,
-        duracao: 40000
-      },
-      {
-        titulo: '2050 · Projeção face a 2020',
-        altura: 1.10,
-        centimetros: centimetros2020 + subidaProjetadaAte2050,
-        duracao: 30000
-      },
-      {
-        titulo: 'Futuro hipotético',
-        altura: 1.60,
-        centimetros: null,
-        duracao: 20000
-      }
-    ];
-
-    let etapaAtual = 0;
-    let estado = 'pronta';
-    let tempoDecorrido = 0;
-    let inicioDoTrecho = null;
-    let pedidoDeQuadro = null;
-    let degeloVisto = false;
-    let chuvaAtivada = false;
-
-    function definirAlvo(alvo, disponivel) {
-      alvo.setAttribute('visible', disponivel);
-      alvo.classList.toggle('interativo', disponivel);
-    }
-
-    function atualizarControlos() {
-      const podeAvancar =
-        estado === 'pronta' && etapaAtual < etapas.length - 1;
-
-      botaoIniciar.disabled = !podeAvancar;
-      botaoPausar.disabled = estado !== 'aSubir';
-      botaoContinuar.disabled = estado !== 'pausada';
-      botaoRecomecar.disabled = etapaAtual === 0 && estado === 'pronta';
-
-      if (etapaAtual === 0) {
-        botaoIniciar.textContent = 'Iniciar';
-      } else if (etapaAtual === 1) {
-        botaoIniciar.textContent = 'Avançar para 2050';
-      } else {
-        botaoIniciar.textContent = 'Explorar futuro hipotético';
-      }
-
-      definirAlvo(pontoAvancar, podeAvancar);
-      definirAlvo(pontoDegelo, estado === 'pronta' && etapaAtual === 1 && !degeloVisto);
-      definirAlvo(pontoChuva, estado === 'pronta' && etapaAtual === 2 && !chuvaAtivada);
-
-      cursorMira.components.raycaster?.refreshObjects();
-    }
-
-    function mostrarNivel(centimetros) {
-      if (centimetros === null) {
-        tituloMedidor.textContent = 'Inundação extrema';
-        indicador.textContent = 'Altura ilustrativa';
-        return;
-      }
-
-      tituloMedidor.textContent = 'Nível do mar face a 1993';
-      indicador.textContent = centimetros === 0 ? '0 cm' : `${centimetros} cm`;
-    }
-
-    function mostrarEtapaAtual() {
-      anoSimulacao.textContent = etapas[etapaAtual].titulo;
-
-      const mensagens = [
-        'Pronta para iniciar',
-        'Explora o ponto Degelo ou avança para 2050.',
-        'Ativa a chuva ou explora o futuro hipotético.',
-        'Cenário ilustrativo de inundação extrema.'
-      ];
-
-      estadoAgua.textContent = mensagens[etapaAtual];
-      mostrarNivel(etapas[etapaAtual].centimetros);
-      atualizarControlos();
-    }
-
-    function desenharTransicao(progresso) {
-      const origem = etapas[etapaAtual];
-      const destino = etapas[etapaAtual + 1];
-
-      agua.object3D.position.y =
-        origem.altura + (destino.altura - origem.altura) * progresso;
-
-      barraAgua.value = Math.round(progresso * 100);
-
-      const centimetros = destino.centimetros === null
-        ? null
-        : Math.round(
-          origem.centimetros + (destino.centimetros - origem.centimetros) * progresso
-        );
-
-      mostrarNivel(centimetros);
-    }
-
-    function animar(instante) {
-      if (inicioDoTrecho === null) {
-        inicioDoTrecho = instante;
-      }
-
-      const destino = etapas[etapaAtual + 1];
-      const tempoTotal = tempoDecorrido + instante - inicioDoTrecho;
-      const progresso = Math.min(1, tempoTotal / destino.duracao);
-
-      desenharTransicao(progresso);
-
-      if (progresso === 1) {
-        pedidoDeQuadro = null;
-        etapaAtual += 1;
-        estado = 'pronta';
-        mostrarEtapaAtual();
-        return;
-      }
-
-      pedidoDeQuadro = requestAnimationFrame(animar);
-    }
-
-    function desligarChuva() {
-      efeitoChuva.hidden = true;
-      avisoChuva.hidden = true;
-    }
-
-    function avancarEtapa() {
-      if (botaoIniciar.disabled || painelDegelo.open) {
-        return;
-      }
-
-      desligarChuva();
-      estado = 'aSubir';
-      tempoDecorrido = 0;
-      inicioDoTrecho = null;
-
-      anoSimulacao.textContent = etapaAtual === 2
-        ? 'Futuro hipotético'
-        : ['1993 → 2020 · Ilustrativo', '2020 → 2050 · Projeção'][etapaAtual];
-
-      estadoAgua.textContent = 'A subir';
-      desenharTransicao(0);
-      atualizarControlos();
-
-      pedidoDeQuadro = requestAnimationFrame(animar);
-    }
-
-    function pausarSubida() {
-      if (estado !== 'aSubir') {
-        return;
-      }
-
-      cancelAnimationFrame(pedidoDeQuadro);
-      pedidoDeQuadro = null;
-
-      if (inicioDoTrecho !== null) {
-        tempoDecorrido += performance.now() - inicioDoTrecho;
-      }
-
-      inicioDoTrecho = null;
-      estado = 'pausada';
-      estadoAgua.textContent = 'Em pausa';
-      atualizarControlos();
-    }
-
-    function continuarSubida() {
-      if (estado !== 'pausada') {
-        return;
-      }
-
-      estado = 'aSubir';
-      estadoAgua.textContent = 'A subir';
-      atualizarControlos();
-
-      pedidoDeQuadro = requestAnimationFrame(animar);
-    }
-
-    function recomecar() {
-      if (pedidoDeQuadro !== null) {
-        cancelAnimationFrame(pedidoDeQuadro);
-      }
-
-      pedidoDeQuadro = null;
-      inicioDoTrecho = null;
-      tempoDecorrido = 0;
-      etapaAtual = 0;
-      estado = 'pronta';
-      degeloVisto = false;
-      chuvaAtivada = false;
-
-      desligarChuva();
-      agua.object3D.position.y = etapas[0].altura;
-      barraAgua.value = 0;
-      mostrarEtapaAtual();
-    }
-
-    botaoIniciar.addEventListener('click', avancarEtapa);
-    botaoPausar.addEventListener('click', pausarSubida);
-    botaoContinuar.addEventListener('click', continuarSubida);
-    botaoRecomecar.addEventListener('click', recomecar);
-    pontoAvancar.addEventListener('click', avancarEtapa);
-
-    pontoDegelo.addEventListener('click', () => {
-      if (estado !== 'pronta' || etapaAtual !== 1 || degeloVisto) {
-        return;
-      }
-
-      degeloVisto = true;
-      atualizarControlos();
-      painelDegelo.showModal();
-    });
-
-    painelDegelo.addEventListener('close', () => {
-      videoDegelo.pause();
-      videoDegelo.currentTime = 0;
-    });
-
-    pontoChuva.addEventListener('click', () => {
-      if (estado !== 'pronta' || etapaAtual !== 2 || chuvaAtivada) {
-        return;
-      }
-
-      chuvaAtivada = true;
-      efeitoChuva.hidden = false;
-      avisoChuva.hidden = false;
-      atualizarControlos();
-    });
-
-    if (cena.hasLoaded) {
-      mostrarEtapaAtual();
-    } else {
-      cena.addEventListener('loaded', mostrarEtapaAtual, { once: true });
-    }
-  </script>
+  <script type="module" src="./js/simulacao.js"></script>
 </body>
 
 </html>

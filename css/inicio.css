@@ -78,7 +78,7 @@
 body {
   background-image:
     linear-gradient(rgba(18, 35, 46, 0.62), rgba(18, 35, 46, 0.86)),
-    url("./assets/images/praca-menu.png");
+    url("../assets/images/praca-menu.png");
   background-position: 35% center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -97,7 +97,7 @@ body {
   body {
     background-image:
       linear-gradient(90deg, rgba(18, 35, 46, 0.58), rgba(18, 35, 46, 0.15) 48%, rgba(18, 35, 46, 0.92) 78%),
-      url("./assets/images/praca-menu.png");
+      url("../assets/images/praca-menu.png");
     background-position: center;
   }
 }
